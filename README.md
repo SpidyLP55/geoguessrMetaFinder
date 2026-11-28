@@ -2,13 +2,13 @@
 
 A small, CPU-first Python prototype for exploring geographic clue hypotheses from labeled coordinates. MIT licensed; Python 3.10+.
 
-## Status: prototype
+## Status
 
-This repository is **not yet an automated meta-discovery pipeline**. The current code contains geographic scoring, a spherical location estimator, a usefulness heuristic, and a synthetic demo. It does not currently load images, call a vision model, import CSV files, persist a database, discover clues, or perform recursive search.
+This is **not yet an automated meta-discovery pipeline**. Current functionality includes geographic scoring, a spherical location estimator, a usefulness heuristic, a synthetic demo, and a local CSV-to-SQLite metadata importer. It does not inspect images, call a vision model, discover visual clues, or perform recursive search.
 
-## Install and run
+## Install
 
-The core package uses NumPy and runs locally. No API key, account, cloud service, paid model, or network access is required.
+The core package uses NumPy and SQLite from Python's standard library. No API key, account, cloud service, paid model, or network access is required.
 
 ```bash
 python -m venv .venv
@@ -20,6 +20,23 @@ python -m pip install -e .
 python -m metafinder.cli demo
 ```
 
+## Import a local CSV
+
+Create a CSV with the required columns `path,lat,lon,source,license`. Optional columns are `image_id,license_url,attribution`.
+
+```csv
+image_id,path,lat,lon,source,license,license_url,attribution
+sample-001,images/sample.jpg,48.1,11.5,My own photo,CC BY 4.0,https://creativecommons.org/licenses/by/4.0/,Your Name
+```
+
+Run:
+
+```bash
+metafinder import-csv --csv images.csv --db metas.sqlite
+```
+
+The importer validates coordinates and required provenance fields, rejects unknown licenses and duplicate records, and stores metadata in an SQLite `images` table. It does **not** copy, download, open, or analyze image files. Paths are recorded as supplied; keep them relative to a documented dataset root when possible. Each row should identify the image's source and its specific license or rights basis. A license URL is optional but recommended.
+
 Install the test dependency and run tests:
 
 ```bash
@@ -27,14 +44,12 @@ python -m pip install -e '.[test]'
 pytest
 ```
 
-The demo uses synthetic coordinates only; it is not evidence that the method finds real GeoGuessr metas.
-
 ## Free and lawful data use
 
-- Use images you created, have permission to process, or obtained under a license that permits your intended use. Keep the source, license, attribution, and any restrictions with each dataset.
-- Do not scrape Google Street View or assume that publicly viewable imagery is reusable. Follow the source site's terms and applicable copyright, database, privacy, and platform rules.
+- Use images you created, have permission to process, or obtained under a license that permits your intended use. Keep source, license, attribution, and restrictions with each dataset.
+- Do not scrape Google Street View or assume that publicly viewable imagery is reusable. Follow source-site terms and applicable copyright, database, privacy, and platform rules.
 - The software license applies to this code, not to third-party images, model weights, datasets, or APIs.
-- The core implementation is offline and free to run after installing its open-source dependencies. Future optional integrations must remain optional; their costs, quotas, licenses, and terms must be disclosed separately.
+- The core runs locally and is free to use after installing its open-source dependency. Any future optional integration must remain optional, with its costs, quotas, licenses, and terms disclosed.
 
 This is general project guidance, not legal advice. If a dataset's license or terms are unclear, do not include it.
 
@@ -46,10 +61,10 @@ A promising score can arise from sampling bias, duplicate or correlated images, 
 
 ## Roadmap
 
-1. Define a documented, license-aware local dataset format and validate inputs.
-2. Add a local image/metadata workflow with provenance and duplicate detection.
+1. Add dataset manifests and provenance-aware deduplication.
+2. Build an image-loading workflow for permitted local datasets.
 3. Add optional, swappable vision adapters; no provider should be required for core use.
 4. Evaluate candidate clues on held-out data and report calibration, coverage, uncertainty, and failure cases.
-5. Add resumable storage and recursive discovery only after the baseline evaluation is trustworthy.
+5. Add resumable storage and recursive discovery only after baseline evaluation is trustworthy.
 
-Contributions should include tests and avoid adding mandatory paid services or unlicensed data.
+Contributions should include tests and avoid mandatory paid services or unlicensed data.
