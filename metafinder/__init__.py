@@ -1,0 +1,1 @@
+"""GeoGuessr Meta Finder."""
