@@ -26,7 +26,6 @@ def test_bootstrap_is_reproducible():
     assert a["n_context"] == 6
 
 
-def test_zero_bootstrap_samples_is_rejected_by_numpy():
-    # Keep the API's current behavior explicit until validation is added.
-    with pytest.raises(IndexError):
+def test_zero_bootstrap_samples_is_rejected():
+    with pytest.raises(ValueError, match="positive integer"):
         evaluate_feature([(0, 0), (1, 1)], [True, False], min_positive=1, bootstrap_samples=0)
